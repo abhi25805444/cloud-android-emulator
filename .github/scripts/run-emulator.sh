@@ -25,6 +25,28 @@ echo "Session Tag: $SESSION_TAG"
 echo "Hostname: gha-emu-$SESSION_TAG"
 echo "Tailscale IP: $TS_IP"
 
+# Configure standard modern smartphone display
+echo "=== Configuring Display ==="
+adb shell wm size 1080x1920 || true
+adb shell wm density 420 || true
+
+# Pre-install APK/XAPK if requested
+if [ -n "$XAPK_URL" ]; then
+  echo "=== Downloading & Installing XAPK from $XAPK_URL ==="
+  curl -L "$XAPK_URL" -o /tmp/app.xapk
+  mkdir -p /tmp/xapk_splits
+  unzip -q /tmp/app.xapk -d /tmp/xapk_splits
+  APKS=(/tmp/xapk_splits/*.apk)
+  echo "Installing ${#APKS[@]} APKs: ${APKS[*]}"
+  adb install-multiple -r "${APKS[@]}" || echo "install-multiple failed, trying individual APKs..."
+  echo "=== XAPK Installation complete ==="
+elif [ -n "$APK_URL" ]; then
+  echo "=== Downloading & Installing APK from $APK_URL ==="
+  curl -L "$APK_URL" -o /tmp/app.apk
+  adb install -r /tmp/app.apk || true
+  echo "=== APK Installation complete ==="
+fi
+
 # Forward ADB port 5555 from Tailscale IP to localhost 5555
 socat -d -d TCP-LISTEN:5555,fork,reuseaddr,bind=$TS_IP TCP:127.0.0.1:5555 > /tmp/socat.log 2>&1 &
 SOCAT_PID=$!
