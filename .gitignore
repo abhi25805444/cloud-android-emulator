@@ -1,0 +1,17 @@
+# Secrets and Keys
+*.env*
+*.key
+*.pem
+*.jks
+*.keystore
+local.properties
+
+# Android / Gradle
+.gradle/
+build/
+*.apk
+*.aab
+
+# OS files
+.DS_Store
+Thumbs.db
