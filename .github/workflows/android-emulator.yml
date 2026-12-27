@@ -13,6 +13,16 @@ on:
         required: false
         default: 'default'
         type: string
+      xapk_url:
+        description: 'Direct XAPK URL to download and install'
+        required: false
+        default: ''
+        type: string
+      apk_url:
+        description: 'Direct APK URL to download and install'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -56,6 +66,8 @@ jobs:
           DURATION_MINUTES: ${{ github.event.inputs.duration_minutes }}
           SESSION_TAG: ${{ github.event.inputs.session_tag || 'default' }}
           ADB_PUBLIC_KEY: ${{ secrets.ADB_PUBLIC_KEY }}
+          XAPK_URL: ${{ github.event.inputs.xapk_url }}
+          APK_URL: ${{ github.event.inputs.apk_url }}
         with:
           api-level: 34
           target: google_apis
