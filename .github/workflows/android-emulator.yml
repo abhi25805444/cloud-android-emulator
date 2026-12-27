@@ -37,7 +37,7 @@ jobs:
       - name: Install networking tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y socat
+          sudo apt-get install -y socat net-tools
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -63,15 +63,23 @@ jobs:
             BOOT_COMPLETED=$(adb shell getprop sys.boot_completed | tr -d '\r')
             echo "sys.boot_completed=$BOOT_COMPLETED"
 
+            echo "=== Pre-authorizing ADB client key ==="
+            if [ -n "${{ secrets.ADB_PUBLIC_KEY }}" ]; then
+              adb root || true
+              adb wait-for-device
+              echo "${{ secrets.ADB_PUBLIC_KEY }}" | adb shell 'mkdir -p /data/misc/adb && cat >> /data/misc/adb/adb_keys && chown system:shell /data/misc/adb/adb_keys 2>/dev/null && chmod 640 /data/misc/adb/adb_keys 2>/dev/null' || true
+              adb shell setprop ro.adb.secure 0 || true
+            fi
+
             echo "=== Listening Ports Pre-Forwarding ==="
-            sudo ss -tlpn || true
+            sudo netstat -tlpn || sudo ss -tlpn || true
 
             echo "=== Setting up Tailscale ADB Forwarding ==="
             TS_IP=$(tailscale ip -4)
             echo "Tailscale IP: $TS_IP"
 
             # Forward ADB port 5555 from Tailscale IP to localhost 5555
-            socat TCP-LISTEN:5555,fork,reuseaddr,bind=$TS_IP TCP:127.0.0.1:5555 &
+            socat -d -d TCP-LISTEN:5555,fork,reuseaddr,bind=$TS_IP TCP:127.0.0.1:5555 > /tmp/socat.log 2>&1 &
             SOCAT_PID=$!
             echo "socat started with PID $SOCAT_PID forwarding $TS_IP:5555 to 127.0.0.1:5555"
 
