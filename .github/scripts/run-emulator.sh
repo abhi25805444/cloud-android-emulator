@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
+SESSION_TAG=${SESSION_TAG:-default}
 echo "=== Test 1: Verifying KVM & Boot ==="
 test -e /dev/kvm && echo "KVM is available at /dev/kvm" || echo "WARNING: /dev/kvm missing"
 adb wait-for-device
@@ -20,6 +21,8 @@ sudo netstat -tlpn || sudo ss -tlpn || true
 
 echo "=== Setting up Tailscale ADB Forwarding ==="
 TS_IP=$(tailscale ip -4)
+echo "Session Tag: $SESSION_TAG"
+echo "Hostname: gha-emu-$SESSION_TAG"
 echo "Tailscale IP: $TS_IP"
 
 # Forward ADB port 5555 from Tailscale IP to localhost 5555
@@ -29,8 +32,10 @@ echo "socat started with PID $SOCAT_PID forwarding $TS_IP:5555 to 127.0.0.1:5555
 
 echo "============================================="
 echo "EMULATOR IS LIVE AND READY FOR CONTROL"
+echo "Session: $SESSION_TAG"
 echo "Tailscale IP: $TS_IP"
-echo "Target: adb connect $TS_IP:5555"
+echo "Target IP: adb connect $TS_IP:5555"
+echo "Target Hostname: adb connect gha-emu-$SESSION_TAG:5555"
 echo "============================================="
 
 DURATION_MIN=${DURATION_MINUTES:-60}
@@ -42,7 +47,7 @@ echo "Holding emulator session open for $DURATION_MIN minutes ($DURATION_SEC sec
 START_TIME=$(date +%s)
 
 cleanup() {
-  echo "Cancellation or exit received. Shutting down cleanly..."
+  echo "Cancellation or exit received for session $SESSION_TAG. Shutting down cleanly..."
   kill $SOCAT_PID 2>/dev/null || true
   exit 0
 }
@@ -58,10 +63,10 @@ while true; do
   fi
   REMAINING=$((DURATION_SEC - ELAPSED))
   if [ $((ELAPSED % 60)) -eq 0 ]; then
-    echo "[Session Heartbeat] Elapsed: $((ELAPSED / 60))m | Remaining: $((REMAINING / 60))m"
+    echo "[Session Heartbeat $SESSION_TAG] Elapsed: $((ELAPSED / 60))m | Remaining: $((REMAINING / 60))m"
   fi
   sleep 5
 done
 
 kill $SOCAT_PID 2>/dev/null || true
-echo "Clean shutdown finished."
+echo "Clean shutdown finished for session $SESSION_TAG."

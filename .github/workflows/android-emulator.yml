@@ -8,6 +8,11 @@ on:
         required: true
         default: '60'
         type: number
+      session_tag:
+        description: 'Unique tag for concurrency isolation (e.g. agent-1, qa, test)'
+        required: false
+        default: 'default'
+        type: string
 
 permissions:
   contents: read
@@ -32,7 +37,7 @@ jobs:
         uses: tailscale/github-action@v3
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
-          args: --hostname=gha-android-emulator --accept-routes
+          args: --hostname=gha-emu-${{ github.event.inputs.session_tag || 'default' }} --accept-routes
 
       - name: Install networking tools
         run: |
@@ -49,6 +54,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           DURATION_MINUTES: ${{ github.event.inputs.duration_minutes }}
+          SESSION_TAG: ${{ github.event.inputs.session_tag || 'default' }}
           ADB_PUBLIC_KEY: ${{ secrets.ADB_PUBLIC_KEY }}
         with:
           api-level: 34
