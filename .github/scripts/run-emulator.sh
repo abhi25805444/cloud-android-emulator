@@ -25,10 +25,14 @@ echo "Session Tag: $SESSION_TAG"
 echo "Hostname: gha-emu-$SESSION_TAG"
 echo "Tailscale IP: $TS_IP"
 
-# Configure standard modern smartphone display
-echo "=== Configuring Display ==="
-adb shell wm size 1080x1920 || true
-adb shell wm density 420 || true
+# Configure standard smartphone display (720x1280 avoids SwiftShader OOM on heavy Canvas shaders)
+echo "=== Configuring Display & Animations ==="
+adb shell wm size 720x1280 || true
+adb shell wm density 280 || true
+adb shell settings put global animator_duration_scale 1.0 || true
+adb shell settings put global window_animation_scale 1.0 || true
+adb shell settings put global transition_animation_scale 1.0 || true
+adb shell setprop debug.hwui.renderer skiagl || true
 
 # Pre-install APK/XAPK if requested
 if [ -n "$XAPK_URL" ]; then
