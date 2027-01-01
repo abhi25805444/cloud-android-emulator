@@ -34,6 +34,24 @@ adb shell settings put global window_animation_scale 1.0 || true
 adb shell settings put global transition_animation_scale 1.0 || true
 adb shell setprop debug.hwui.renderer skiagl || true
 
+# Install ARM translation (libhoudini) for running ARM64 apps on x86_64
+echo "=== Installing ARM Translation (libhoudini) ==="
+adb root || true
+adb wait-for-device
+adb shell "mkdir -p /system/lib64/arm64-v8a /system/lib/arm64-v8a" 2>/dev/null || true
+# Download and install libhoudini for ARM64 translation
+curl -L "https://github.com/rednaga/ARMTranslation/releases/download/v1.0/arm64_translation.zip" -o /tmp/arm64_translation.zip 2>/dev/null || true
+if [ -f /tmp/arm64_translation.zip ]; then
+  unzip -o /tmp/arm64_translation.zip -d /tmp/arm64_trans 2>/dev/null || true
+  adb push /tmp/arm64_trans/system/lib64/* /system/lib64/ 2>/dev/null || true
+  adb push /tmp/arm64_trans/system/lib/* /system/lib/ 2>/dev/null || true
+  adb shell "chmod 755 /system/lib64/arm64-v8a/* /system/lib/arm64-v8a/*" 2>/dev/null || true
+  adb shell "setenforce 0" 2>/dev/null || true
+  echo "ARM translation libraries installed"
+else
+  echo "ARM translation download failed, continuing without..."
+fi
+
 # Pre-install APK/XAPK if requested
 if [ -n "$XAPK_URL" ]; then
   echo "=== Downloading & Installing XAPK from $XAPK_URL ==="

@@ -76,7 +76,8 @@ jobs:
         with:
           api-level: 34
           target: google_apis
-          arch: ${{ github.event.inputs.arch }}
+          arch: x86_64
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-boot-timeout: 900
           script: bash .github/scripts/run-emulator.sh
