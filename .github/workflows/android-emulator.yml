@@ -23,6 +23,11 @@ on:
         required: false
         default: ''
         type: string
+      arch:
+        description: 'CPU architecture (x86_64 or arm64)'
+        required: false
+        default: 'x86_64'
+        type: string
 
 permissions:
   contents: read
@@ -71,7 +76,7 @@ jobs:
         with:
           api-level: 34
           target: google_apis
-          arch: x86_64
+          arch: ${{ github.event.inputs.arch }}
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/run-emulator.sh
