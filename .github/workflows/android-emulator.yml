@@ -24,7 +24,7 @@ on:
         default: ''
         type: string
       arch:
-        description: 'CPU architecture (x86_64 or arm64)'
+        description: 'CPU architecture (x86_64 or arm64-v8a)'
         required: false
         default: 'x86_64'
         type: string
