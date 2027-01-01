@@ -78,6 +78,6 @@ jobs:
           target: playstore
           arch: x86_64
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop ro.adb.secure=0
           emulator-boot-timeout: 900
           script: bash .github/scripts/run-emulator.sh
